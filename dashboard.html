@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance System - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>📚 Attendance</h2>
+            </div>
+            <nav class="sidebar-menu">
+                <ul>
+                    <li class="active" data-page="dashboard">
+                        <i class="icon">📊</i>
+                        <span>Dashboard</span>
+                    </li>
+                    <li data-page="take-attendance">
+                        <i class="icon">📝</i>
+                        <span>Take Attendance</span>
+                    </li>
+                    <li data-page="students">
+                        <i class="icon">👥</i>
+                        <span>Students</span>
+                    </li>
+                    <li data-page="classes">
+                        <i class="icon">🏫</i>
+                        <span>Classes</span>
+                    </li>
+                    <li data-page="reports">
+                        <i class="icon">📈</i>
+                        <span>Reports</span>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="btn btn-outline">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">☰</button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <span id="currentUser">User</span>
+                </div>
+            </header>
+
+            <div class="content-container">
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="page active">
+                    <div class="page-header">
+                        <h2>Dashboard</h2>
+                        <p>Overview of attendance system</p>
+                    </div>
+                    
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-info">
+                                <h3 id="totalStudents">0</h3>
+                                <p>Total Students</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🏫</div>
+                            <div class="stat-info">
+                                <h3 id="totalClasses">0</h3>
+                                <p>Total Classes</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-info">
+                                <h3 id="todayAttendance">0</h3>
+                                <p>Today's Records</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <h3 id="overallPercentage">0%</h3>
+                                <p>Overall Attendance</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-charts">
+                        <div class="chart-container">
+                            <h3>Attendance Summary</h3>
+                            <div id="attendanceChart" class="chart">
+                                <canvas id="attendanceChartCanvas"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="recent-activity">
+                            <h3>Recent Attendance</h3>
+                            <div class="activity-list" id="recentActivity">
+                                <p>Loading recent activity...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Take Attendance Page -->
+                <div id="takeAttendancePage" class="page">
+                    <div class="page-header">
+                        <h2>Take Attendance</h2>
+                        <p>Record attendance for students in a class</p>
+                    </div>
+                    
+                    <div class="form-container">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="attendanceClass">Select Class *</label>
+                                <select id="attendanceClass" required>
+                                    <option value="">-- Select Class --</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="attendanceDate">Date *</label>
+                                <input type="date" id="attendanceDate" value="" required>
+                            </div>
+                        </div>
+                        
+                        <div class="student-list-container">
+                            <h3>Students in Selected Class</h3>
+                            <div id="studentList" class="student-list">
+                                <p>Please select a class to view students</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="button" id="saveAttendanceBtn" class="btn btn-primary">Save Attendance</button>
+                            <button type="button" id="resetAttendanceBtn" class="btn btn-secondary">Reset</button>
+                        </div>
+                        
+                        <div class="message" id="attendanceMessage"></div>
+                    </div>
+                </div>
+
+                <!-- Students Page -->
+                <div id="studentsPage" class="page">
+                    <div class="page-header">
+                        <h2>Students Management</h2>
+                        <p>Manage student records</p>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="search-container">
+                            <input type="text" id="studentSearch" placeholder="Search students...">
+                            <button id="searchStudentBtn" class="btn btn-outline">Search</button>
+                        </div>
+                        <button id="addStudentBtn" class="btn btn-primary">Add Student</button>
+                    </div>
+                    
+                    <div class="students-table-container">
+                        <table class="data-table" id="studentsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <tr>
+                                    <td colspan="6">Loading students...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Classes Page -->
+                <div id="classesPage" class="page">
+                    <div class="page-header">
+                        <h2>Classes Management</h2>
+                        <p>Manage class records</p>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="search-container">
+                            <input type="text" id="classSearch" placeholder="Search classes...">
+                            <button id="searchClassBtn" class="btn btn-outline">Search</button>
+                        </div>
+                        <button id="addClassBtn" class="btn btn-primary">Add Class</button>
+                    </div>
+                    
+                    <div class="classes-table-container">
+                        <table class="data-table" id="classesTable">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Schedule</th>
+                                    <th>Teacher</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classesTableBody">
+                                <tr>
+                                    <td colspan="6">Loading classes...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reportsPage" class="page">
+                    <div class="page-header">
+                        <h2>Attendance Reports</h2>
+                        <p>Generate and view attendance reports</p>
+                    </div>
+                    
+                    <div class="reports-container">
+                        <div class="report-filters">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="reportType">Report Type *</label>
+                                    <select id="reportType" required>
+                                        <option value="">-- Select Report Type --</option>
+                                        <option value="student_summary">Student Summary</option>
+                                        <option value="class_summary">Class Summary</option>
+                                        <option value="overall_statistics">Overall Statistics</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" id="studentReportField" style="display: none;">
+                                    <label for="reportStudent">Select Student</label>
+                                    <select id="reportStudent">
+                                        <option value="">-- Select Student --</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group" id="classReportField" style="display: none;">
+                                    <label for="reportClass">Select Class</label>
+                                    <select id="reportClass">
+                                        <option value="">-- Select Class --</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="reportDateFrom">Date From</label>
+                                    <input type="date" id="reportDateFrom">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="reportDateTo">Date To</label>
+                                    <input type="date" id="reportDateTo">
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" id="generateReportBtn" class="btn btn-primary">Generate Report</button>
+                            </div>
+                        </div>
+                        
+                        <div id="reportResults" class="report-results">
+                            <p>Select a report type and generate to view results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addStudentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newStudentId">Student ID *</label>
+                            <input type="text" id="newStudentId" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newFirstName">First Name *</label>
+                            <input type="text" id="newFirstName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newLastName">Last Name *</label>
+                            <input type="text" id="newLastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newEmail">Email</label>
+                            <input type="email" id="newEmail">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newPhone">Phone</label>
+                            <input type="tel" id="newPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="newDob">Date of Birth</label>
+                            <input type="date" id="newDob">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newStatus">Status</label>
+                        <select id="newStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Student</button>
+                        <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    </div>
+                </form>
+                <div class="message" id="addStudentMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Class Modal -->
+    <div id="addClassModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Class</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="addClassForm">
+                    <div class="form-group">
+                        <label for="newClassName">Class Name *</label>
+                        <input type="text" id="newClassName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newClassCode">Class Code *</label>
+                        <input type="text" id="newClassCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newClassDescription">Description</label>
+                        <textarea id="newClassDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newClassSchedule">Schedule</label>
+                            <input type="text" id="newClassSchedule" placeholder="e.g. Mon/Wed/Fri 9:00-10:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="newTeacherName">Teacher Name</label>
+                            <input type="text" id="newTeacherName">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newClassStatus">Status</label>
+                        <select id="newClassStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Class</button>
+                        <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    </div>
+                </form>
+                <div class="message" id="addClassMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Student Modal -->
+    <div id="editStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Student</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editStudentForm">
+                    <input type="hidden" id="editStudentId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editStudentIdNum">Student ID *</label>
+                            <input type="text" id="editStudentIdNum" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editFirstName">First Name *</label>
+                            <input type="text" id="editFirstName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editLastName">Last Name *</label>
+                            <input type="text" id="editLastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editEmail">Email</label>
+                            <input type="email" id="editEmail">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editPhone">Phone</label>
+                            <input type="tel" id="editPhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="editDob">Date of Birth</label>
+                            <input type="date" id="editDob">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editStatus">Status</label>
+                        <select id="editStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Update Student</button>
+                        <button type="button" class="btn btn-danger" id="deleteStudentBtn">Delete Student</button>
+                        <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    </div>
+                </form>
+                <div class="message" id="editStudentMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Class Modal -->
+    <div id="editClassModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Class</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="editClassForm">
+                    <input type="hidden" id="editClassId">
+                    <div class="form-group">
+                        <label for="editClassName">Class Name *</label>
+                        <input type="text" id="editClassName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editClassCode">Class Code *</label>
+                        <input type="text" id="editClassCode" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editClassDescription">Description</label>
+                        <textarea id="editClassDescription" rows="3"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editClassSchedule">Schedule</label>
+                            <input type="text" id="editClassSchedule" placeholder="e.g. Mon/Wed/Fri 9:00-10:30">
+                        </div>
+                        <div class="form-group">
+                            <label for="editTeacherName">Teacher Name</label>
+                            <input type="text" id="editTeacherName">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="editClassStatus">Status</label>
+                        <select id="editClassStatus">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Update Class</button>
+                        <button type="button" class="btn btn-danger" id="deleteClassBtn">Delete Class</button>
+                        <button type="button" class="btn btn-secondary close-modal">Cancel</button>
+                    </div>
+                </form>
+                <div class="message" id="editClassMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
